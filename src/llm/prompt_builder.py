@@ -1,93 +1,70 @@
-import os
-from typing import Dict, List
-import logging
-logger = logging.getLogger(__name__)
+"""Prompt composition for SCR and the general prompting baselines."""
 
-class RestaurantPromptBuilder:
-    def __init__(self, config: dict, reflection_text: str = ""):
-        self.config = config
-        self.reflection_text = reflection_text
-        paths = self.config.get('paths', {})
-        self.base_prompt = self._load_file(paths.get('prompts_base_system', os.path.join("prompts", "restaurant", "system_prompts", "base_system.txt")))
-        self.framework_text = self._load_file(paths.get('prompts_analysis', os.path.join("prompts", "restaurant", "user_prompts", "analysis_prompt.txt")))
-        self.system_prompt = self._build_system_prompt()
+from pathlib import Path
 
-    def _load_file(self, filepath: str) -> str:
-        if os.path.exists(filepath):
-            with open(filepath, 'r', encoding='utf-8') as f:
-                return f.read().strip()
-        logger.warning(f"[WARNING] Prompt file missing: {filepath}")
-        return ""
 
-    def _build_system_prompt(self) -> str:
-        prompt = self.base_prompt
-        if self.reflection_text:
-            max_len = self.config.get('reflection_summary_length', 300)
-            summary = self.reflection_text[:max_len] + "..." if len(self.reflection_text) > max_len else self.reflection_text
-            prompt += f"\n\nEXPERT INSIGHTS: {summary}"
-            
-        # Save to debug output
-        paths = self.config.get('paths', {})
-        system_debug_path = paths.get('debug_system_prompt', os.path.join("data", "outputs", "debug_system_prompt.txt"))
-        if not os.path.exists(os.path.dirname(system_debug_path)):
-            os.makedirs(os.path.dirname(system_debug_path), exist_ok=True)
-        
-        with open(system_debug_path, 'w', encoding='utf-8') as f:
-            f.write(prompt)
-            
-        logger.info(f"[INFO] Compiled and saved system prompt to {system_debug_path}")
-            
-        return prompt
+class PromptBuilder:
+    def __init__(self, domain, prompt_dir, method, reflection="", use_reasoning=True, fixed_examples=()):
+        self.domain = domain
+        self.method = method
+        self.fixed_examples = fixed_examples
+        prompt_dir = Path(prompt_dir)
+        if method == "scr":
+            self.system = (prompt_dir / "base_system.txt").read_text(encoding="utf-8").strip()
+            if reflection:
+                self.system += f"\n\nEXPERT INSIGHTS:\n{reflection}"
+            self.reasoning = (
+                (prompt_dir / "analysis_framework.txt").read_text(encoding="utf-8").strip()
+                if use_reasoning else ""
+            )
+            self.output = (prompt_dir / "output_format.txt").read_text(encoding="utf-8").strip()
 
-    def create_analysis_prompt(self, text: str, target: str, similar_examples: List[Dict] = None) -> Dict[str, str]:
-        few_shot_text = ""
-        if similar_examples and len(similar_examples) > 0:
-            few_shot_text = "\n\n**RELEVANT RESTAURANT EXAMPLES:**\n"
-            for i, example in enumerate(similar_examples):
-                few_shot_text += f"\nExample {i+1} - Target: {example.get('target', 'N/A')}\n"
-                few_shot_text += f"Review: \"{example.get('text', '')}\"\n"
-                analysis = example.get('analysis', {})
-                few_shot_text += f"Analysis: {analysis.get('sentiment', 'N/A')} "
-                few_shot_text += f"(Confidence: {analysis.get('confidence', 80)}%)\n"
-                few_shot_text += f"Key Insight: {analysis.get('reason', 'N/A')[:80]}...\n"
-                few_shot_text += "-" * 60 + "\n"
+    def messages(self, text, target, examples=()):
+        if self.method == "scr":
+            target_description = "component" if self.domain == "laptop" else "aspect"
+            sections = [
+                f'Analyze the sentiment in this {self.domain} review regarding the specific '
+                f'{target_description}: "{target}"',
+                f'{self.domain.upper()} REVIEW:\n"{text}"',
+            ]
+            if examples:
+                sections.append(
+                    f"RELEVANT {self.domain.upper()} EXAMPLES:\n\n" +
+                    "\n\n".join(self.enriched_example(i, row) for i, row in enumerate(examples, 1))
+                )
+            if self.reasoning:
+                sections.append(self.reasoning.replace("{aspect}", target))
+            sections.append(self.output.replace("{aspect}", target))
+            return [
+                {"role": "system", "content": self.system},
+                {"role": "user", "content": "\n\n".join(sections)},
+            ]
 
-        framework_formatted = self.framework_text.replace("{target}", target)
+        user = (
+            f"Determine the sentiment expressed toward the specified aspect in the {self.domain} review. "
+            "Return exactly one label: Positive, Negative, or Neutral."
+        )
+        for index, row in enumerate(self.fixed_examples, 1):
+            user += (
+                f'\n\nExample {index}:\nText: "{row["text"]}"\nTarget: "{row["target"]}"'
+                f'\nSentiment: {row["analysis"]["sentiment"]}'
+            )
+        user += f'\n\nText: "{text}"\nTarget: "{target}"\nSentiment:'
+        return [
+            {"role": "system", "content": "You are an expert in aspect-based sentiment analysis."},
+            {"role": "user", "content": user},
+        ]
 
-        user_prompt = f"""Analyze the sentiment in this restaurant review regarding the specific aspect: "{target}"
-
-RESTAURANT REVIEW:
-"{text}"
-{few_shot_text}
-{framework_formatted}
-
-**OUTPUT REQUIREMENTS:**
-Respond ONLY with a valid JSON object in this exact format:
-{{
-  "sentiment": "Positive" or "Negative" or "Neutral",
-  "confidence": 0-100,
-  "aspect_focus": "How specifically the review addresses {target}",
-  "key_phrases": ["phrase1", "phrase2", "phrase3"],
-  "emotional_tone": "Enthusiastic/Appreciative/Critical/Ironic/Neutral/etc",
-  "reasoning": "Step-by-step explanation focusing on {target} evaluation",
-  "ambiguity_level": "Low/Medium/High"
-}}
-
-IMPORTANT: Base your analysis SOLELY on comments about {target}. Ignore unrelated aspects."""
-
-        paths = self.config.get('paths', {})
-        user_debug_path = paths.get('debug_user_prompt', os.path.join("data", "outputs", "debug_user_prompt.txt"))
-        if not os.path.exists(os.path.dirname(user_debug_path)):
-            os.makedirs(os.path.dirname(user_debug_path), exist_ok=True)
-            
-        with open(user_debug_path, 'w', encoding='utf-8') as f:
-            f.write(user_prompt)
-            
-        if getattr(self, '_first_user_prompt_logged', False) is False:
-            logger.info(f"[INFO] Writing ongoing debug user prompts to {user_debug_path}")
-            self._first_user_prompt_logged = True
-            
-        return {
-            "system": self.system_prompt,
-            "user": user_prompt
-        }
+    @staticmethod
+    def enriched_example(index, row):
+        analysis = row["analysis"]
+        intensity = analysis.get("aspect_intensity", analysis.get("tech_intensity"))
+        tone = analysis.get("evaluation_tone", analysis.get("emotional_tone"))
+        return (
+            f'Example {index} - Aspect: {row["target"]}\n'
+            f'Review: "{row["text"]}"\n'
+            f'Analysis: {analysis["sentiment"]} (Confidence: {analysis["confidence"]}%)\n'
+            f'Signals: {", ".join(analysis["signals"])}\n'
+            f'Key Insight: {analysis["reason"]}\n'
+            f'Aspect Intensity: {intensity}\nEvaluation Tone: {tone}'
+        )

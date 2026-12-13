@@ -6,7 +6,7 @@ from typing import Dict, List
 def extract_aspect_terms_to_csv(xml_path: str, csv_path: str) -> int:
     """Parses an XML file and extracts aspect term details to a CSV.
     
-    Skips any sentence containing a conflict polarity aspect term.
+    Skips individual conflict-labeled aspect terms.
     
     Args:
         xml_path: Path to the input test XML dataset.

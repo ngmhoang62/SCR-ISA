@@ -1,3 +1,1 @@
-from .evaluator import evaluate_results
-
-__all__ = ["evaluate_results"]
+"""Evaluation for the Laptop and Restaurant benchmarks."""

@@ -1,0 +1,28 @@
+ANALYSIS FRAMEWORK FOR RESTAURANT REVIEW:
+
+TARGET ASPECT: {aspect}
+
+STEP 1 - ASPECT-SPECIFIC EVALUATION:
+- Focus specifically on comments about: {aspect}
+- Separate them from the overall restaurant evaluation
+- Consider domain expectations for this aspect
+
+STEP 2 - SENTIMENT SIGNAL DETECTION:
+- Identify explicit praise or criticism about {aspect}
+- Detect implicit signals such as irony, understatement, or professional assessment
+- Evaluate emotional tone and intensity
+
+STEP 3 - CONTEXTUAL INTERPRETATION:
+- Consider the overall tone of the review
+- Account for cultural and dining expectations
+- Assess the reviewer's level of sophistication
+
+STEP 4 - CONFIDENCE ASSESSMENT:
+- High confidence: Clear and consistent signals about {aspect}
+- Medium confidence: Mixed or mild signals
+- Low confidence: Ambiguous or contradictory indicators
+
+STEP 5 - FINAL DECISION:
+- Choose Positive: Clear satisfaction with {aspect}
+- Choose Negative: Clear dissatisfaction with {aspect}
+- Choose Neutral: Balanced, factual, or ambivalent evaluation of {aspect}

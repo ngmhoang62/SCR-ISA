@@ -1,0 +1,13 @@
+OUTPUT REQUIREMENTS:
+Respond ONLY with a valid JSON object in this exact format:
+{
+  "sentiment": "Positive" or "Negative" or "Neutral",
+  "confidence": 0-100,
+  "component_focus": "How specifically the review addresses {aspect} technically",
+  "key_technical_phrases": ["phrase1", "phrase2", "phrase3"],
+  "technical_tone": "Enthusiastic/Analytical/Critical/Ironic/Neutral/etc.",
+  "technical_reasoning": "Step-by-step technical explanation focusing on {aspect} evaluation",
+  "performance_gap": "Low/Medium/High (gap between expectations and reality)"
+}
+
+IMPORTANT: Base your analysis SOLELY on technical comments about {aspect}. Ignore unrelated aspects.

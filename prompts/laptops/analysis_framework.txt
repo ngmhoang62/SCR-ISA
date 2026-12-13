@@ -1,0 +1,28 @@
+ANALYSIS FRAMEWORK FOR LAPTOP REVIEW:
+
+TARGET ASPECT: {aspect}
+
+STEP 1 - COMPONENT-SPECIFIC TECHNICAL EVALUATION:
+- Focus specifically on technical comments about: {aspect}
+- Separate them from the overall laptop evaluation
+- Consider technical expectations for this component type
+
+STEP 2 - TECHNICAL SENTIMENT SIGNAL DETECTION:
+- Identify explicit technical praise or criticism about {aspect}
+- Detect implicit technical signals, including ironic technical assessments and understated performance critiques
+- Evaluate the technical tone and level of expertise
+
+STEP 3 - TECHNICAL CONTEXT INTERPRETATION:
+- Consider the overall technical sophistication of the review
+- Account for hardware performance expectations
+- Assess the reviewer's level of technical knowledge
+
+STEP 4 - TECHNICAL CONFIDENCE ASSESSMENT:
+- High confidence: Clear and consistent technical signals about {aspect}
+- Medium confidence: Mixed or mild technical signals
+- Low confidence: Ambiguous or contradictory technical indicators
+
+STEP 5 - FINAL TECHNICAL DECISION:
+- Choose Positive: Clear technical satisfaction with the performance or quality of {aspect}
+- Choose Negative: Clear technical dissatisfaction with the performance or quality of {aspect}
+- Choose Neutral: Balanced, factual, or technically ambivalent evaluation of {aspect}

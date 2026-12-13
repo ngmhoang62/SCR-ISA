@@ -1,35 +1,50 @@
-restaurant:
-  batch_size: 10
-  max_workers: 4
-  timeout_seconds: 30
-  max_retries: 3
-  cache_enabled: true
-  force_clear_sentiment_cache: false
-  force_clear_reflection_cache: false
-  force_clear_few_shot_cache: false
-  model: "gpt-4o"
-  temperature: 0.1
-  enable_embeddings: true
-  embedding_model: "all-MiniLM-L6-v2"
-  top_k: 3
-  enable_self_reflection: true
-  reflection_temperature: 0.3
-  reflection_summary_length: 300
-  paths:
-    log_dir: "logs/restaurants/{model}"
-    input_csv: "data/inputs/restaurants/restaurants_test_extracted.csv"
-    output_csv: "data/outputs/restaurants/{model}/restaurant_sentiment_results.csv"
-    eval_output: "data/outputs/restaurants/{model}/evaluation_results.txt"
-    few_shot_json: "data/few_shot/restaurants/restaurant_examples.json"
-    prompts_base_system: "prompts/restaurants/system_prompts/base_system.txt"
-    prompts_analysis: "prompts/restaurants/user_prompts/analysis_framework.txt"
-    prompts_reflection: "prompts/restaurants/self_reflection.txt"
-    cache_sentiment_dir: "cache/sentiment/restaurants/{model}"
-    cache_sentiment_file: "cache/sentiment/restaurants/{model}/sentiment_cache.pkl"
-    cache_aspect_file: "cache/sentiment/restaurants/{model}/aspect_patterns.pkl"
-    cache_few_shot_dir: "cache/few_shot/restaurants"
-    cache_few_shot_file: "cache/few_shot/restaurants/top_k_examples.pkl"
-    cache_reflection_dir: "cache/reflection/restaurants/{model}"
-    cache_reflection_file: "cache/reflection/restaurants/{model}/restaurant_role_reflection.txt"
-    debug_system_prompt: "prompts/restaurants/debug/{model}/debug_system_prompt.txt"
-    debug_user_prompt: "prompts/restaurants/debug/{model}/debug_user_prompt.txt"
+batch_size: 10
+max_workers: 10
+seed: 42
+temperature: 0.1
+timeout_seconds: 30
+max_retries: 3
+embedding_model: sentence-transformers/all-MiniLM-L6-v2
+top_k: 3
+reflection_temperature: 0.3
+reflection_max_tokens: 300
+
+models:
+  gpt-4o: azure
+  gpt-4o-mini: azure
+  gpt-3.5-turbo: azure
+  gemma-3-4b-it: google
+
+domains:
+  restaurant:
+    data: data/inputs/restaurants/restaurants_test_extracted.csv
+    prompts: prompts/restaurants
+    examples: data/few_shot/restaurants/examples.json
+    aspect_categories:
+      food_quality: [food, quality, taste, flavor, dish, meal, cuisine]
+      service: [service, wait, staff, server, attention, professional]
+      ambiance_value: [ambiance, ambience, atmosphere, value, price, cost, money, expensive]
+    default_category: expert_implicit
+    label_cues:
+      positive: [good, great, excellent, amazing, delicious, tasty, enjoyed]
+      negative: [bad, terrible, awful, poor, overcooked, bland, disappointed]
+      neutral: [okay, fine, adequate, acceptable, average]
+    review_cues:
+      positive: [love, like, enjoy, perfect, best, recommend, excellent]
+      negative: [hate, dislike, worst, avoid, terrible, awful, poor]
+  laptop:
+    data: data/inputs/laptops/laptops_test_extracted.csv
+    prompts: prompts/laptops
+    examples: data/few_shot/laptops/examples.json
+    aspect_categories:
+      performance: [processor, cpu, gpu, performance, speed, multitasking, thermal]
+      display_quality: [display, screen, resolution, color, brightness, panel]
+      build_battery: [battery, build, chassis, material, durability, portability, weight]
+    default_category: expert_technical
+    label_cues:
+      positive: [good, great, excellent, amazing, fast, smooth, responsive]
+      negative: [bad, terrible, awful, slow, laggy, overheats, poor]
+      neutral: [okay, fine, adequate, acceptable, average, mediocre]
+    review_cues:
+      positive: [excellent, impressive, outstanding, recommend, love, enjoy]
+      negative: [disappoint, avoid, worst, problem, issue, fault]

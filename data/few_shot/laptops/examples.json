@@ -1,0 +1,197 @@
+{
+  "performance": [
+    {
+      "text": "The processor handles multitasking with ease - no lag even with 20 Chrome tabs open.",
+      "target": "processor performance",
+      "analysis": {
+        "sentiment": "Positive",
+        "confidence": 94,
+        "signals": [
+          "handles with ease",
+          "no lag",
+          "specific performance example",
+          "positive technical assessment"
+        ],
+        "reason": "Clear positive evaluation of processor performance with concrete example showing capability",
+        "tech_intensity": "High",
+        "evaluation_tone": "Confident"
+      }
+    },
+    {
+      "text": "One could describe the performance as adequate for basic tasks, though demanding applications reveal its limitations.",
+      "target": "overall performance",
+      "analysis": {
+        "sentiment": "Neutral",
+        "confidence": 86,
+        "signals": [
+          "adequate for basic tasks",
+          "though reveals limitations",
+          "balanced technical assessment",
+          "conditional praise"
+        ],
+        "reason": "Neutral technical assessment acknowledging both capabilities and limitations for different use cases",
+        "tech_intensity": "Medium",
+        "evaluation_tone": "Analytical"
+      }
+    },
+    {
+      "text": "The thermal solution appears to have been designed by someone who believes heat dissipation is merely a suggestion.",
+      "target": "cooling system",
+      "analysis": {
+        "sentiment": "Negative",
+        "confidence": 92,
+        "signals": [
+          "sarcastic technical criticism",
+          "implied design failure",
+          "metaphorical exaggeration",
+          "professional disdain"
+        ],
+        "reason": "Uses sarcastic exaggeration to strongly criticize cooling system design while maintaining technical framing",
+        "tech_intensity": "High",
+        "evaluation_tone": "Sarcastic"
+      }
+    }
+  ],
+  "display_quality": [
+    {
+      "text": "Colors are vibrant and accurate, with excellent brightness that works well even in direct sunlight.",
+      "target": "display quality",
+      "analysis": {
+        "sentiment": "Positive",
+        "confidence": 96,
+        "signals": [
+          "vibrant and accurate",
+          "excellent brightness",
+          "specific use case",
+          "technical praise"
+        ],
+        "reason": "Strong positive evaluation of display characteristics with specific technical attributes praised",
+        "tech_intensity": "High",
+        "evaluation_tone": "Enthusiastic"
+      }
+    },
+    {
+      "text": "The display meets standard specifications without exceeding expectations in any particular dimension.",
+      "target": "display specifications",
+      "analysis": {
+        "sentiment": "Neutral",
+        "confidence": 88,
+        "signals": [
+          "meets standard specifications",
+          "without exceeding expectations",
+          "technical neutrality",
+          "factual assessment"
+        ],
+        "reason": "Neutral technical assessment stating display meets baseline specs without exceptional performance",
+        "tech_intensity": "Medium",
+        "evaluation_tone": "Clinical"
+      }
+    },
+    {
+      "text": "One might charitably describe the color accuracy as 'creative' rather than 'faithful' to the source material.",
+      "target": "color accuracy",
+      "analysis": {
+        "sentiment": "Negative",
+        "confidence": 87,
+        "signals": [
+          "charitably describe",
+          "creative rather than faithful",
+          "euphemistic criticism",
+          "technical understatement"
+        ],
+        "reason": "Uses euphemistic contrast to criticize color accuracy while maintaining professional technical tone",
+        "tech_intensity": "Medium",
+        "evaluation_tone": "Ironic"
+      }
+    }
+  ],
+  "build_battery": [
+    {
+      "text": "Battery life genuinely impresses - consistently getting 10+ hours of real-world usage.",
+      "target": "battery life",
+      "analysis": {
+        "sentiment": "Positive",
+        "confidence": 95,
+        "signals": [
+          "genuinely impresses",
+          "consistent performance",
+          "specific metric",
+          "real-world validation"
+        ],
+        "reason": "Strong positive evaluation with concrete metrics demonstrating exceptional battery performance",
+        "tech_intensity": "High",
+        "evaluation_tone": "Impressed"
+      }
+    },
+    {
+      "text": "The chassis feels solid enough, though the plastic construction becomes apparent upon closer inspection.",
+      "target": "build quality",
+      "analysis": {
+        "sentiment": "Neutral",
+        "confidence": 82,
+        "signals": [
+          "solid enough",
+          "though becomes apparent",
+          "qualified assessment",
+          "material criticism"
+        ],
+        "reason": "Balanced assessment acknowledging positive feel while noting material limitations upon examination",
+        "tech_intensity": "Medium",
+        "evaluation_tone": "Observational"
+      }
+    },
+    {
+      "text": "At these specifications, one might reasonably expect more than four hours of practical battery life.",
+      "target": "battery efficiency",
+      "analysis": {
+        "sentiment": "Negative",
+        "confidence": 89,
+        "signals": [
+          "at these specifications",
+          "might reasonably expect",
+          "implied disappointment",
+          "performance gap"
+        ],
+        "reason": "Implies disappointment with battery life relative to specifications and reasonable expectations",
+        "tech_intensity": "High",
+        "evaluation_tone": "Disappointed"
+      }
+    }
+  ],
+  "expert_technical": [
+    {
+      "text": "The laptop achieves a peculiar equilibrium where each component seems equally committed to mediocrity.",
+      "target": "overall balance",
+      "analysis": {
+        "sentiment": "Negative",
+        "confidence": 91,
+        "signals": [
+          "peculiar equilibrium",
+          "equally committed to mediocrity",
+          "systemic criticism",
+          "philosophical technical assessment"
+        ],
+        "reason": "Criticizes overall system balance through philosophical framing of consistent mediocrity across components",
+        "tech_intensity": "High",
+        "evaluation_tone": "Philosophical"
+      }
+    },
+    {
+      "text": "In its defense, the machine does successfully avoid the common pitfall of being better in theory than practice.",
+      "target": "practical performance",
+      "analysis": {
+        "sentiment": "Positive",
+        "confidence": 88,
+        "signals": [
+          "in its defense",
+          "avoids common pitfall",
+          "paradoxical praise",
+          "practical focus"
+        ],
+        "reason": "Uses paradoxical praise to highlight practical performance while acknowledging theoretical limitations",
+        "tech_intensity": "High",
+        "evaluation_tone": "Contrarian"
+      }
+    }
+  ]
+}

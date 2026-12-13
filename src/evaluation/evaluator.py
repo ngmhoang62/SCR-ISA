@@ -1,65 +1,57 @@
-import pandas as pd
+"""Macro-F1 for explicit and implicit samples (Sections 4.1–4.2)."""
+
+import argparse
+import csv
+import json
+from pathlib import Path
+from statistics import mean
+
 from sklearn.metrics import f1_score
-import logging
-import os
 
-logger = logging.getLogger(__name__)
+from src.core.analyzer import INVALID_LABEL, LABELS
 
-def evaluate_results(csv_path: str, output_txt_path: str):
-    """
-    Reads the predicted CSV results and calculates Macro-F1 score
-    for the overall dataset (SA) and implicit subset (ISA).
-    """
-    logger.info(f"[EVALUATION] Reading results from {csv_path}")
-    
-    try:
-        df = pd.read_csv(csv_path)
-    except Exception as e:
-        logger.error(f"[EVALUATION] Failed to read CSV: {e}")
-        return
-        
-    if 'Original_Sentiment' not in df.columns or 'Predicted_Sentiment' not in df.columns or 'Is_Implicit' not in df.columns:
-        logger.error("[EVALUATION] Missing required columns for evaluation.")
-        return
-        
-    # Drop N/A or cases where Original_Sentiment wasn't known
-    df = df[df['Original_Sentiment'].notna() & (df['Original_Sentiment'] != 'N/A')]
-    
-    if len(df) == 0:
-        logger.warning("[EVALUATION] No valid ground truth labels found.")
-        return
-        
-    # Standardize to lowercase
-    y_true_all = df['Original_Sentiment'].astype(str).str.lower().tolist()
-    y_pred_all = df['Predicted_Sentiment'].astype(str).str.lower().tolist()
-    
-    # Calculate Macro-F1 SA
-    f1_sa = f1_score(y_true_all, y_pred_all, average='macro')
-    
-    # Filter for ISA
-    # Ensure Is_Implicit is parsed as boolean
-    implicit_df = df[df['Is_Implicit'].astype(str).str.lower() == 'true']
-    if len(implicit_df) > 0:
-        y_true_isa = implicit_df['Original_Sentiment'].astype(str).str.lower().tolist()
-        y_pred_isa = implicit_df['Predicted_Sentiment'].astype(str).str.lower().tolist()
-        f1_isa = f1_score(y_true_isa, y_pred_isa, average='macro')
-    else:
-        f1_isa = 0.0
-        
-    report = (
-        "RESTAURANT DOMAIN EVALUATION RESULTS\n"
-        "====================================\n"
-        f"Total evaluated samples (SA): {len(df)}\n"
-        f"Implicit samples (ISA): {len(implicit_df)}\n\n"
-        f"Macro-F1 SA: {f1_sa:.4f}\n"
-        f"Macro-F1 ISA: {f1_isa:.4f}\n"
-    )
-    
-    logger.info(f"\n{report}")
-    
-    # Write to file
-    os.makedirs(os.path.dirname(output_txt_path), exist_ok=True)
-    with open(output_txt_path, 'w', encoding='utf-8') as f:
-        f.write(report)
-        
-    logger.info(f"[EVALUATION] Report saved to {output_txt_path}")
+
+def evaluate_results(rows):
+    report = {}
+    for subset, is_implicit in (("ESA", False), ("ISA", True)):
+        samples = [row for row in rows if row["Is_Implicit"] == is_implicit]
+        summary = {
+            "samples": len(samples),
+            "invalid_predictions": sum(row["Predicted_Sentiment"] == INVALID_LABEL for row in samples),
+            "macro_f1": None,
+        }
+        if samples:
+            summary["macro_f1"] = float(f1_score(
+                [row["Original_Sentiment"].title() for row in samples],
+                [row["Predicted_Sentiment"].title() for row in samples],
+                labels=LABELS,
+                average="macro",
+                zero_division=0,
+            ))
+            for field in ("Input_Tokens", "Output_Tokens", "Inference_Latency_MS"):
+                values = [float(row[field]) for row in samples if row.get(field) not in (None, "")]
+                summary[f"mean_{field.lower()}"] = mean(values) if values else None
+        report[subset] = summary
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("predictions", type=Path)
+    args = parser.parse_args()
+    with args.predictions.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    for row in rows:
+        flag = row["Is_Implicit"].strip().lower()
+        if flag not in {"true", "false"}:
+            raise ValueError(f"Invalid Is_Implicit flag: {flag!r}")
+        row["Is_Implicit"] = flag == "true"
+        if row["Original_Sentiment"].title() not in LABELS:
+            raise ValueError(f"Invalid ground truth: {row['Original_Sentiment']!r}")
+        if row["Predicted_Sentiment"].title() not in (*LABELS, INVALID_LABEL):
+            raise ValueError(f"Invalid prediction: {row['Predicted_Sentiment']!r}")
+    print(json.dumps(evaluate_results(rows), indent=2))
+
+
+if __name__ == "__main__":
+    main()
