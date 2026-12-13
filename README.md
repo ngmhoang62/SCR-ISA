@@ -1,92 +1,91 @@
-# LLM Prompting Design & Evaluation Framework
+![SCR-ISA — Self-Reflective Contextual Reasoning for Implicit Sentiment Analysis](docs/assets/scr-banner.png)
 
-This repository is a modular, lightweight, and structured template designed for prompt engineering research, LLM inference, and pipeline evaluation. It is structured for **inference-only** (no training) workloads, supporting multiple API-based LLMs like Gemini (using the Google GenAI SDK) and OpenAI.
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Task: Implicit Sentiment Analysis](https://img.shields.io/badge/Task-Implicit%20Sentiment%20Analysis-087E8B)](#-method)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-B96422)](https://github.com/ngmhoang62/SCR-ISA/blob/main/LICENSE)
 
----
+SCR predicts **positive**, **negative**, or **neutral** sentiment toward a given aspect of a Laptop or Restaurant review. It combines domain reflection, retrieved examples, and domain-specific reasoning in one inference call per sample. [Read the manuscript](<docs/(SCR) Self-Reflective Contextual Reasoning A Single-Turn Prompting Strategy for Implicit Sentiment Analysis.pdf>).
 
-## 📂 Directory Layout
+## 🧩 Method
+
+![SCR workflow from the manuscript. Prepare a review–aspect pair, construct a composite prompt, query the model once, and validate its sentiment label.](docs/assets/scr-workflow.png)
+
+SCR takes a review and a target aspect, such as the example "The steak melted in my mouth" paired with **steak**. A composite prompt gives the model the context it needs to infer a positive evaluation of the steak.
+
+- **Self-reflective contextual prompting.** The model generates domain guidance once per run from a five-pillar reflection prompt. The same guidance is reused for every review.
+- **Dynamic few-shot retrieval.** SCR maps the target aspect to a broader category and retrieves up to three annotated examples from that category. It ranks them by cosine similarity between the embeddings of the review-aspect pairs.
+- **Domain-adaptive reasoning.** The Laptop and Restaurant prompts guide the model to isolate the target aspect, detect explicit and implicit cues, interpret them in context, assess confidence, and choose a sentiment.
+- **Structured output and validation.** One inference call returns a JSON prediction with evidence and confidence. A deterministic check normalizes the label and applies a fallback when needed.
+
+| Benchmark | Explicit (ESA) | Implicit (ISA) |
+| --- | ---: | ---: |
+| Laptop | 463 | 175 |
+| Restaurant | 853 | 267 |
+
+Metrics report three-class Macro-F1 for each subset. Conflict-labeled aspects are excluded. [Data details](data/README.md) · [Prompts](prompts/) · [Configuration](configs/default_config.yaml)
+
+## 🚀 Quick start
+
+### Repository layout
 
 ```text
-acm2026/
-├── configs/                  # Configurations (YAML) for models and pipeline parameters
-├── data/                     # Local data storage (inputs, logs, goldens)
-├── notebooks/                # Jupyter Notebooks for prompt tuning and visualization
-├── prompts/                  # Prompt templates & system instructions (kept as separate text files)
-├── src/                      # Project source code modules
-│   ├── evaluation/           # Evaluation metrics and logic
-│   ├── llm/                  # Wrappers/clients for LLM APIs (Gemini, OpenAI, etc.)
-│   ├── methods/              # Implementation of prompting strategies (Base, CoT, etc.)
-│   ├── prompts/              # Prompt file loaders
-│   └── utils/                # Logging, IO helpers, and common utilities
-├── tests/                    # Unit & integration testing using pytest
-├── .env.example              # Key template for API credentials
-├── .gitignore                # Files excluded from version control
-├── main.py                   # CLI entrypoint to execute inference & evaluation
-└── requirements.txt          # Project dependencies
+SCR/
+|-- main.py                  # Run SCR, zero-shot, or few-shot inference
+|-- requirements.txt
+|-- configs/
+|   `-- default_config.yaml  # Model and experiment settings
+|-- data/
+|   |-- inputs/              # Benchmark XML and test CSVs
+|   `-- few_shot/            # Laptop and Restaurant exemplar pools
+|-- prompts/
+|   |-- laptops/
+|   `-- restaurants/
+|-- src/
+|   |-- core/                # Retrieval and sentiment validation
+|   |-- evaluation/          # ESA and ISA metrics
+|   `-- llm/                 # Reflection, prompt building, and API calls
+|-- scripts/                 # Data preparation and statistics
+|-- tests/
+`-- docs/                    # Manuscript, figure, and README assets
 ```
 
----
+Use Python 3.10 or later in a virtual environment. Copy [`.env.example`](.env.example) to `.env` and enter credentials for the model you want to run.
 
-## 🛠️ Setup Instructions
-
-### 1. Prerequisites
-Ensure you have **Python 3.10+** installed. 
-
-### 2. Installation
-Clone the repository and install dependencies:
-```bash
-# Navigate to the project folder
-cd acm2026
-
-# Create a virtual environment
-python -m venv .venv
-
-# Activate virtual environment
-# Windows:
-.venv\Scripts\activate
-# macOS/Linux:
-source .venv/bin/activate
-
-# Install required libraries
-pip install -r requirements.txt
+```sh
+python -m pip install -r requirements.txt
 ```
 
-### 3. API Keys Configuration
-Copy `.env.example` to `.env` and fill in your API credentials:
-```bash
-cp .env.example .env
-```
-Edit the `.env` file:
-```ini
-GEMINI_API_KEY=your-gemini-api-key
-OPENAI_API_KEY=your-openai-api-key
-```
+| Models | Settings in `.env` |
+| --- | --- |
+| `gpt-4o`, `gpt-4o-mini`, `gpt-3.5-turbo` | `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_BASE_URL`. Pass `--deployment` if your Azure deployment uses a different name. |
+| `gemma-3-4b-it` | `GOOGLE_API_KEY` for the Gemini API. The implementation uses the manuscript's [`google-generativeai` SDK](https://github.com/google-gemini/deprecated-generative-ai-python). |
 
----
+```sh
+# Try SCR on three Laptop ISA samples
+python main.py --domain laptop --model gpt-4o --subset isa --limit 3
 
-## 🚀 Usage
+# Run SCR on both Restaurant subsets with Gemma
+python main.py --domain restaurant --model gemma-3-4b-it
 
-### Running Inferences
-To run a prompting pipeline on sample data using the command-line interface:
-```bash
-python main.py --config configs/default_config.yaml --method cot
+# Run the general prompting baselines
+python main.py --domain laptop --model gpt-4o --method zero-shot --subset isa
+python main.py --domain laptop --model gpt-4o --method few-shot --subset isa
 ```
 
-### Running Tests
-To ensure the prompt loader and LLM interface work correctly, run:
-```bash
-pytest
-```
+### 🧪 Experiment options
 
----
+| Option | Use |
+| --- | --- |
+| `--subset all`, `esa`, or `isa` | Select the evaluation split. The default is `all`. |
+| `--no-reflection`, `--no-retrieval`, `--no-reasoning`, `--no-validation` | Disable one SCR component for an ablation. |
+| `--reflection-scope single` | Use only the first reflection pillar. Set `reflection_max_tokens: null` in a custom YAML and pass it with `--config` to remove the explicit cap. |
+| `--reuse-reflection path/to/reflection.txt` | Reuse a reflection across runs. |
+| `--output-dir path/to/new-run` | Choose where to save predictions, metrics, settings, and reflection. The default is under `data/outputs/`. |
 
-## 💡 How to Extend
+The first SCR run with retrieval may download `all-MiniLM-L6-v2`.
 
-### Add a New Prompt Template
-1. Create a `.txt` file inside `prompts/templates/` (e.g., `prompts/templates/few_shot_template.txt`).
-2. Use curly braces `{}` for variables you want to inject at runtime (e.g. `{context}`, `{question}`).
+Run local tests with `python -m pytest -q`. To score saved predictions, use `python -m src.evaluation.evaluator path/to/predictions.csv`.
 
-### Add a New Prompting Method
-1. Create a new file in `src/methods/` (e.g., `src/methods/react.py`).
-2. Inherit from the base class `BasePromptingMethod` in [src/methods/base.py](file:///d:/Study/NCKH/ACM2026/acm2026/src/methods/base.py).
-3. Implement the `run` method to invoke your custom prompting control-flow.
+### 📖 Reading the manuscript
+
+Section 3 describes prompt construction and validation. Section 4 documents the benchmark setup and hyperparameters. Section 5 reports the benchmark results, run-to-run stability, component ablations, and token and latency comparisons. Appendix A contains the Laptop and Restaurant prompt templates.
