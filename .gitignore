@@ -1,16 +1,18 @@
-# Python bytecode and caches
 __pycache__/
 *.py[cod]
-*$py.class
 .pytest_cache/
 .ipynb_checkpoints/
 
-# Virtual Environments
 .env
-.venv
-env/
+.venv/
 venv/
-
-# IDEs
+env/
 .vscode/
 .idea/
+
+cache/
+logs/
+prompts/*/debug/
+data/dataset_stats.txt
+data/outputs/*
+!data/outputs/.gitkeep
